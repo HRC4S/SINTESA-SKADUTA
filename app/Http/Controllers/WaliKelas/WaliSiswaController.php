@@ -15,7 +15,15 @@ class WaliSiswaController extends Controller
         $rombel = $guru->walikelas; // ambil rombel wali kelas
 
         // Ambil semua siswa di rombel wali
-        $siswas = Siswa::where('rombel', $rombel)->orderBy('nama_lengkap', 'asc')->paginate(40);
+        $query = Siswa::where('rombel', $rombel);
+        if (request('q')) {
+            $search = request('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_lengkap', 'like', '%' . $search . '%')
+                  ->orWhere('nis', 'like', '%' . $search . '%');
+            });
+        }
+        $siswas = $query->orderBy('nama_lengkap', 'asc')->paginate(40)->appends(request()->query());
 
         // Hitung jumlah siswa
         $jumlah = Siswa::where('rombel', $rombel)->count();

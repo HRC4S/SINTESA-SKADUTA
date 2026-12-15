@@ -83,7 +83,7 @@
                         </a>
 
                         {{-- Edit & Hapus (Kecuali Kesiswaan) --}}
-                        @if(auth('guru')->user()->role !== 'kesiswaan')
+                        @if(!in_array(auth('guru')->user()->role, ['kesiswaan', 'guru_bk'], true))
                             <form action="{{ route('admin.dokumensiswa.destroy', $s->nis) }}" method="POST" onsubmit="return confirm('Yakin hapus data ini?')">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn-icon btn-hapus" title="Hapus">

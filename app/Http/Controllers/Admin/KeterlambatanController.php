@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Auth;
 
 class KeterlambatanController extends Controller
 {
@@ -18,8 +19,15 @@ class KeterlambatanController extends Controller
     {
         $tanggal = $request->input('tanggal');
         $jenis = $request->input('jenis'); // 'masuk' | 'keluar' | null (semua)
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
 
         $query = Keterlambatan::with('siswa')->orderBy('tanggal', 'desc')->orderBy('created_at', 'desc');
+        if ($waliRombel) {
+            $query->where('rombel', $waliRombel);
+        }
 
         if ($tanggal) {
             $query->where('tanggal', $tanggal);
@@ -132,9 +140,21 @@ class KeterlambatanController extends Controller
      */
     public function rekapBulanan(Request $request)
     {
-        $rombelList = Siswa::select('rombel')->whereNotNull('rombel')->distinct()->orderBy('rombel')->pluck('rombel');
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+        $rombelList = Siswa::select('rombel')
+            ->whereNotNull('rombel')
+            ->when($waliRombel, fn ($q) => $q->where('rombel', $waliRombel))
+            ->distinct()
+            ->orderBy('rombel')
+            ->pluck('rombel');
 
-        $rombel = $request->query('rombel');
+        $rombel = $waliRombel ?: $request->query('rombel');
+        if ($waliRombel && $request->query('rombel') && $request->query('rombel') !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat keterlambatan kelas yang diampu.');
+        }
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
 
@@ -172,6 +192,13 @@ class KeterlambatanController extends Controller
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
         $siswa = Siswa::where('nis', $nis)->firstOrFail();
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+        if ($waliRombel && $siswa->rombel !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat keterlambatan siswa pada kelas yang diampu.');
+        }
 
         $awalBulan = Carbon::create($tahun, $bulan, 1)->startOfMonth();
         $akhirBulan = $awalBulan->copy()->endOfMonth();
@@ -190,7 +217,14 @@ class KeterlambatanController extends Controller
      */
     public function exportRekapBulanan(Request $request)
     {
-        $rombel = $request->query('rombel');
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+        $rombel = $waliRombel ?: $request->query('rombel');
+        if ($waliRombel && $request->query('rombel') && $request->query('rombel') !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat rekap kelas yang diampu.');
+        }
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
 

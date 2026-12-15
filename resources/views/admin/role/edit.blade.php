@@ -181,9 +181,11 @@
                             <option value="koor_kelas" {{ strtolower($role->role) == 'koor_kelas' ? 'selected' : '' }}>Koor Kelas (Presensi)</option>
                         @else
                             <option value="admin" {{ $role->role == 'admin' ? 'selected' : '' }}>Admin</option>
+                            <option value="admin_kesiswaan" {{ $role->role == 'admin_kesiswaan' ? 'selected' : '' }}>Admin Kesiswaan</option>
                             <option value="guru_bk" {{ $role->role == 'guru_bk' ? 'selected' : '' }}>Guru BK</option>
                             <option value="guru" {{ $role->role == 'guru' ? 'selected' : '' }}>Guru</option>
                             <option value="kesiswaan" {{ $role->role == 'kesiswaan' ? 'selected' : '' }}>Kesiswaan</option>
+                            <option value="walikelas" {{ $role->role == 'walikelas' ? 'selected' : '' }}>Wali Kelas</option>
                         @endif
                     </select>
                     @if($role instanceof \App\Models\Siswa)

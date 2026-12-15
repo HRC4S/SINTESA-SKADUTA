@@ -184,8 +184,10 @@
 {{-- TAB HEADER --}}
 <div class="tab-container">
     <div class="tab-menu active" data-target="#tab-siswa">Password Siswa</div>
-    <div class="tab-menu" data-target="#tab-guru">Password Guru</div>
-    <div class="tab-menu" data-target="#tab-admin">Password Admin</div>
+    @if(auth('guru')->user()->role !== 'admin_kesiswaan')
+        <div class="tab-menu" data-target="#tab-guru">Password Guru</div>
+        <div class="tab-menu" data-target="#tab-admin">Password Admin</div>
+    @endif
 </div>
 
 

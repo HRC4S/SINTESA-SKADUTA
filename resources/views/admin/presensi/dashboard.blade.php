@@ -137,10 +137,10 @@
 
     <div class="presensi-toolbar">
         <div class="toolbar-links">
-            <a href="{{ route('admin.presensi.rekapBulanan') }}" class="btn-tambah solid">
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.rekapBulanan') : route('admin.presensi.rekapBulanan') }}" class="btn-tambah solid">
                 <i class="fas fa-calendar-alt"></i> Rekap Bulanan
             </a>
-            <a href="{{ route('admin.presensi.rekapTotal') }}" class="btn-tambah">
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.rekapTotal') : route('admin.presensi.rekapTotal') }}" class="btn-tambah">
                 <i class="fas fa-chart-bar"></i> Rekap Total
             </a>
         </div>
@@ -172,7 +172,7 @@
                 @endif
 
                 @if (filled($kelas['rombel'] ?? null))
-                    <a href="{{ route('admin.presensi.kelas', ['rombel' => trim($kelas['rombel']), 'tanggal' => $tanggal]) }}" class="kelas-link">
+                    <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.kelas', ['rombel' => trim($kelas['rombel']), 'tanggal' => $tanggal]) : route('admin.presensi.kelas', ['rombel' => trim($kelas['rombel']), 'tanggal' => $tanggal]) }}" class="kelas-link">
                         {{ $kelas['sudah_diinput'] ? 'Lihat / Edit' : 'Input Sekarang' }} <i class="fas fa-arrow-right"></i>
                     </a>
                 @endif

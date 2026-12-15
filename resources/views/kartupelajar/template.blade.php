@@ -26,9 +26,7 @@
             width: 85.6mm;
             height: 53.98mm;
             box-sizing: border-box;
-            border: 1px solid #000;
-            border-left: 0;
-            border-right: 0;
+            border: 0;
             background: white;
             position: relative;
             overflow: hidden;
@@ -249,7 +247,7 @@
         }
 
         .back-modern {
-            border-color: #000;
+            border: 0;
             color: #000;
         }
         .back-modern .back-header {
@@ -261,9 +259,7 @@
         }
 
         .card-modern {
-            border: 1px solid #64748b;
-            border-left: 0;
-            border-right: 0;
+            border: 0;
             background: #fff;
         }
 

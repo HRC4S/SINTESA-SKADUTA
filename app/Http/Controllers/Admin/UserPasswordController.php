@@ -44,6 +44,11 @@ class UserPasswordController extends Controller
     // ===============================
     public function edit($type, $id)
     {
+        $guru = Auth::guard('guru')->user();
+        if (($guru->role ?? null) === 'admin_kesiswaan' && $type !== 'siswa') {
+            abort(403, 'Admin Kesiswaan hanya dapat mengubah password siswa.');
+        }
+
         if ($type === 'siswa') {
             $user = Siswa::where('nis', $id)->firstOrFail();
         } else {
@@ -58,6 +63,11 @@ class UserPasswordController extends Controller
     // ===============================
     public function update(Request $request, $type, $id)
     {
+        $guru = Auth::guard('guru')->user();
+        if (($guru->role ?? null) === 'admin_kesiswaan' && $type !== 'siswa') {
+            abort(403, 'Admin Kesiswaan hanya dapat mengubah password siswa.');
+        }
+
         $request->validate([
             'password' => 'required|min:6|confirmed',
         ]);

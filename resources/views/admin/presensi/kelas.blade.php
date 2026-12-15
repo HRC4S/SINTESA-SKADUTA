@@ -80,6 +80,10 @@
 
 <div class="card-custom">
 
+    @php
+        $canEditPresensi = in_array(auth('guru')->user()->role, ['admin', 'admin_kesiswaan', 'guru_bk'], true);
+    @endphp
+
     <div class="header-prestasi">
         <div>
             <h4>Kelas {{ $rombel }}</h4>
@@ -90,7 +94,7 @@
                         <br>Terakhir diedit: {{ $sesi->diedit_oleh }} @if($sesi->diedit_at) ({{ $sesi->diedit_at->translatedFormat('d M Y H:i') }}) @endif
                     @endif
                 @else
-                    Belum ada data presensi untuk tanggal ini — kamu bisa input dari sini.
+                    {{ $canEditPresensi ? 'Belum ada data presensi untuk tanggal ini — kamu bisa input dari sini.' : 'Belum ada data presensi untuk tanggal ini.' }}
                 @endif
             </div>
         </div>
@@ -106,9 +110,11 @@
         <div class="alert-box alert-error">{{ session('error') }}</div>
     @endif
 
-    <form action="{{ route('admin.presensi.simpan', $rombel) }}" method="POST">
+    <form action="{{ $canEditPresensi ? route('admin.presensi.simpan', $rombel) : '#' }}" method="{{ $canEditPresensi ? 'POST' : 'GET' }}">
+        @if($canEditPresensi)
         @csrf
         <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+        @endif
 
         <div class="siswa-list">
             @foreach ($siswaSekelas as $s)
@@ -125,7 +131,7 @@
                     <div class="status-selector">
                         @foreach (['hadir' => 'Hadir', 'sakit' => 'Sakit', 'izin' => 'Izin', 'alpa' => 'Alpa'] as $opt => $label)
                             <label class="status-opt opt-{{ $opt }}">
-                                <input type="radio" name="status[{{ $s->nis }}]" value="{{ $opt }}" {{ $current === $opt ? 'checked' : '' }} required>
+                                <input type="radio" name="status[{{ $s->nis }}]" value="{{ $opt }}" {{ $current === $opt ? 'checked' : '' }} {{ $canEditPresensi ? 'required' : 'disabled' }}>
                                 {{ $label }}
                             </label>
                         @endforeach
@@ -149,12 +155,14 @@
             @endforeach
         </div>
 
-        <div style="padding: 0 25px 25px;">
-            <button type="submit" class="btn-simpan"><i class="fas fa-save"></i> Simpan Presensi</button>
-        </div>
+        @if($canEditPresensi)
+            <div style="padding: 0 25px 25px;">
+                <button type="submit" class="btn-simpan"><i class="fas fa-save"></i> Simpan Presensi</button>
+            </div>
+        @endif
     </form>
 
-    <a href="{{ route('admin.presensi.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Dashboard Presensi</a>
+    <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.dashboard') : route('admin.presensi.dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Dashboard Presensi</a>
 </div>
 
 <script>

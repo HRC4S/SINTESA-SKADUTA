@@ -41,6 +41,15 @@ class UserSeeder extends Seeder
             'role' => 'kesiswaan',
         ]);
 
+        // Pengguna Admin Kesiswaan
+        Guru::create([
+            'nip' => '55667789',
+            'nama' => 'Admin Kesiswaan',
+            'email' => 'adminkesiswaan@sintesa.id',
+            'password' => Hash::make('adminkesiswaan123'),
+            'role' => 'admin_kesiswaan',
+        ]);
+
         // Pengguna Guru
         Guru::create([
             'nip' => '6767676767',

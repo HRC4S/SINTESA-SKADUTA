@@ -69,6 +69,7 @@ public function store(Request $request)
         'nip_nis' => 'required',
         'email' => 'required|email',
         'role' => 'required',
+        'walikelas' => 'nullable|string',
     ]);
 
     // Jika role Siswa → simpan ke tabel siswa
@@ -90,6 +91,9 @@ public function store(Request $request)
             'email' => $request->email,
             'password' => bcrypt('guru123'),
             'role' => $request->role,
+            'walikelas' => in_array($request->role, ['walikelas', 'guru'], true)
+                ? $request->walikelas
+                : null,
         ]);
     }
 
@@ -155,7 +159,9 @@ public function edit($identifier)
         // update role dan wali kelas (khusus guru)
         $guru->update([
             'role' => $request->role,
-            'walikelas' => $request->role === 'guru' ? $request->walikelas : null
+            'walikelas' => in_array($request->role, ['guru', 'walikelas'], true)
+                ? $request->walikelas
+                : null
         ]);
 
     } else {

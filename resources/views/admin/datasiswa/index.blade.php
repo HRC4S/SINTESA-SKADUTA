@@ -100,7 +100,7 @@
             </div>
         </form>
 
-        @if(auth('guru')->user()->role !== 'kesiswaan')
+        @if(!in_array(auth('guru')->user()->role, ['kesiswaan', 'guru_bk'], true))
         <div class="action-buttons-top">
             <a href="{{ route('admin.datasiswa.create') }}" class="btn-tambah">
                 <i class="fas fa-plus"></i> Tambah Data
@@ -129,7 +129,7 @@
             </div>
         @endif
 
-        @if(request('rombel'))
+        @if(request('rombel') && in_array(auth('guru')->user()->role, ['admin', 'admin_kesiswaan'], true))
             <form 
                 action="{{ route('admin.naikkanRombel', request('rombel')) }}" 
                 method="POST"
@@ -172,7 +172,7 @@
                     <a href="{{ route('admin.datasiswa.show', $siswa->nis) }}" class="aksi-lihat">
                         <i class="fas fa-eye"></i> Lihat
                     </a>
-                    @if(auth()->user()->role == 'admin')
+                    @if(in_array(auth('guru')->user()->role, ['admin', 'admin_kesiswaan'], true))
                         <a href="{{ route('admin.datasiswa.edit', $siswa->nis) }}" class="aksi-edit">
                             <i class="fas fa-edit"></i> Edit
                         </a>

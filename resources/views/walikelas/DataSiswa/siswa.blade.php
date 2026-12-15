@@ -19,7 +19,7 @@
         </div>
 
         {{-- Form Search --}}
-        <form action="{{ route('wali.kartupelajar.index') }}" method="GET" class="search-form-wali">
+        <form action="{{ route('wali.datasiswa') }}" method="GET" class="search-form-wali">
             <div class="search-box">
                 <input name="q" type="text" placeholder="Cari nama / NIS..." value="{{ request('q') }}">
                 <button type="submit"><i class="fas fa-search"></i></button>
@@ -33,13 +33,6 @@
             <strong>Jumlah siswa di {{ $rombel }}:</strong> {{ $jumlah }}
         </div>
         
-        <form action="{{ route('wali.datasiswa.naikkanSemua') }}" method="POST"
-              onsubmit="return confirm('Yakin ingin menaikkan semua siswa di rombel ini?');">
-            @csrf
-            <button class="btn-naik-massal">
-                <i class="fas fa-arrow-circle-up"></i> Naikkan Semua Siswa
-            </button>
-        </form>
     </div>
 </div>
 
@@ -72,42 +65,6 @@
                             <i class="fas fa-eye"></i><span>Lihat</span>
                         </a>
 
-                        {{-- Tombol Edit --}}
-                        <a href="{{ route('wali.datasiswa.edit', $s->nis) }}" class="aksi-edit" title="Edit">
-                            <i class="fas fa-edit"></i><span>Edit</span>
-                        </a>
-
-                        {{-- Tombol Hapus --}}
-                        <form action="{{ route('wali.datasiswa.destroy', $s->nis) }}" method="POST" 
-                              onsubmit="return confirm('Yakin ingin menghapus siswa ini?');">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="aksi-hapus" title="Hapus">
-                                <i class="fas fa-trash"></i><span>Hapus</span>
-                            </button>
-                        </form>
-
-                        {{-- Toggle Akses --}}
-                        <form action="{{ route('wali.datasiswa.toggleAkses', $s->nis) }}" method="POST">
-                            @csrf
-                            @if($s->akses_edit)
-                                <button type="submit" class="aksi-toggle" style="color:#16a085;" title="Kunci Akses">
-                                    <i class="fas fa-unlock"></i><span>Aktif</span>
-                                </button>
-                            @else
-                                <button type="submit" class="aksi-toggle" style="color:#e74c3c;" title="Buka Akses">
-                                    <i class="fas fa-lock"></i><span>Nonaktif</span>
-                                </button>
-                            @endif
-                        </form>
-
-                        {{-- Tombol Naik Satu --}}
-                        <form action="{{ route('wali.datasiswa.naikkanSatu', $s->nis) }}" method="POST"
-                              onsubmit="return confirm('Naikkan kelas siswa ini?');">
-                            @csrf
-                            <button type="submit" class="aksi-naik" title="Naikkan Kelas">
-                                <i class="fas fa-arrow-circle-up"></i><span>Naikkan</span>
-                            </button>
-                        </form>
                     </div>
                 </td>
             </tr>

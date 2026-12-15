@@ -159,9 +159,11 @@
             <button type="submit" class="btn-filter">Terapkan Filter</button>
         </form>
 
-        <a href="{{ route('admin.prestasi.create') }}" class="btn-tambah">
-            <i class="fas fa-plus"></i> Tambah Prestasi
-        </a>
+        @if(in_array(auth('guru')->user()->role, ['admin', 'admin_kesiswaan'], true))
+            <a href="{{ route('admin.prestasi.create') }}" class="btn-tambah">
+                <i class="fas fa-plus"></i> Tambah Prestasi
+            </a>
+        @endif
     </div>
 
     {{-- Tabel --}}
@@ -238,13 +240,15 @@
                                     <i class="fa-solid fa-eye"></i>
                                 </a>
 
-                                <form method="POST" action="{{ route('admin.prestasi.destroy', $p->id) }}" onsubmit="return confirm('Hapus prestasi ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-icon btn-delete" title="Hapus">
-                                        <i class="fa-solid fa-trash"></i>
-                                    </button>
-                                </form>
+                                @if(in_array(auth('guru')->user()->role, ['admin', 'admin_kesiswaan'], true))
+                                    <form method="POST" action="{{ route('admin.prestasi.destroy', $p->id) }}" onsubmit="return confirm('Hapus prestasi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-icon btn-delete" title="Hapus">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

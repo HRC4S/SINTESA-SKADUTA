@@ -96,7 +96,7 @@
             </select>
         </form>
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <a href="{{ route('admin.presensi.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) : route('admin.presensi.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                class="btn-export">
                 <i class="fas fa-file-excel"></i> Export Excel
             </a>

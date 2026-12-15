@@ -165,11 +165,18 @@
                     <select name="role" class="form-control" required>
                         <option value="">-- Pilih Role --</option>
                         <option value="admin">Admin</option>
+                        <option value="admin_kesiswaan">Admin Kesiswaan</option>
                         <option value="guru_bk">Guru BK</option>
                         <option value="guru">Guru</option>
                         <option value="kesiswaan">Kesiswaan</option>
+                        <option value="walikelas">Wali Kelas</option>
                         <option value="Siswa">Siswa</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Rombel Wali Kelas</label>
+                    <input type="text" name="walikelas" class="form-control" value="{{ old('walikelas') }}" placeholder="Contoh: XII SIJA 1">
                 </div>
 
             </div>

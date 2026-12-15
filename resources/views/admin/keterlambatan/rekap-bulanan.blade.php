@@ -86,11 +86,11 @@
             </select>
         </form>
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <a href="{{ route('admin.keterlambatan.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) : route('admin.keterlambatan.rekapBulanan.export', ['rombel' => $rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                class="btn-export">
                 <i class="fas fa-file-excel"></i> Export Excel
             </a>
-            <a href="{{ route('admin.keterlambatan.index') }}" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Daftar</a>
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.index') : route('admin.keterlambatan.index') }}" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Daftar</a>
         </div>
     </div>
 
@@ -117,7 +117,7 @@
                         <tr class="{{ $peringatan ? 'warn' : '' }}">
                             <td>{{ $s->nis }}</td>
                             <td>
-                                <a href="{{ route('admin.keterlambatan.rekapBulanan.detail', ['nis' => $s->nis, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                                <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.rekapBulanan.detail', ['nis' => $s->nis, 'bulan' => $bulan, 'tahun' => $tahun]) : route('admin.keterlambatan.rekapBulanan.detail', ['nis' => $s->nis, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                                    class="student-link" title="Lihat detail pengajuan izin">
                                     {{ $s->nama_lengkap }}
                                 </a>

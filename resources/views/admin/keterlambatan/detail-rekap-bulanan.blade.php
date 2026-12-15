@@ -46,7 +46,7 @@
     </div>
 
     <div class="detail-actions">
-        <a href="{{ route('admin.keterlambatan.rekapBulanan', ['rombel' => $siswa->rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="back-link">
+        <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.rekapBulanan', ['rombel' => $siswa->rombel, 'bulan' => $bulan, 'tahun' => $tahun]) : route('admin.keterlambatan.rekapBulanan', ['rombel' => $siswa->rombel, 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="back-link">
             <i class="fas fa-arrow-left"></i> Kembali ke Rekap Bulanan
         </a>
     </div>

@@ -52,9 +52,13 @@ Route::get('/', function () {
 
         return match ($role) {
             'admin'      => redirect()->route('admin.dashboard'),
+            'admin_kesiswaan' => redirect()->route('admin.dashboard'),
             'guru_bk'    => redirect()->route('bk.dashboard'),
             'kesiswaan'  => redirect()->route('kesiswaan.dashboard'),
-            'walikelas'   => redirect()->route('wali.dashboard'),
+            'walikelas'  => redirect()->route('wali.dashboard'),
+            'guru'       => $role === 'guru' && auth('guru')->user()->walikelas
+                ? redirect()->route('wali.dashboard')
+                : redirect()->route('guru.dashboard'),
             default      => redirect()->route('guru.dashboard'),
         };
     }
@@ -105,7 +109,7 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 |--------------------------------------------------------------------------
 */
 Route::prefix('admin')->name('admin.')
-    ->middleware(['auth:guru', 'role:admin,guru_bk,kesiswaan'])
+    ->middleware(['auth:guru', 'role:admin,admin_kesiswaan,guru_bk,kesiswaan', 'staff.access'])
     ->group(function () {
 
     // Dashboard Admin
@@ -129,7 +133,7 @@ Route::prefix('admin')->name('admin.')
 
     // 🪪 Kartu Pelajar
     Route::prefix('kartupelajar')->name('kartupelajar.')->group(function () {
-        Route::middleware('role:admin')->group(function () {
+        Route::middleware('role:admin,admin_kesiswaan')->group(function () {
             Route::get('/pengaturan', [KartuPelajarController::class, 'editPengaturan'])->name('pengaturan');
             Route::get('/pengaturan/preview', [KartuPelajarController::class, 'previewPengaturan'])->name('pengaturan.preview');
             Route::put('/pengaturan', [KartuPelajarController::class, 'updatePengaturan'])->name('pengaturan.update');
@@ -211,7 +215,7 @@ Route::prefix('prestasi')->name('prestasi.')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::prefix('admin/presensi')->name('admin.presensi.')
-    ->middleware(['auth:guru', 'role:admin,kesiswaan'])
+    ->middleware(['auth:guru', 'role:admin,admin_kesiswaan,kesiswaan,guru_bk', 'staff.access'])
     ->group(function () {
         Route::get('/', [PresensiController::class, 'dashboard'])->name('dashboard');
         Route::get('/bukti', [PresensiController::class, 'buktiBelumDitinjau'])->name('bukti');
@@ -236,6 +240,10 @@ Route::prefix('bk')->name('bk.')
     // Dashboard BK
     Route::get('/dashboard', [DashboardBKController::class, 'index'])
         ->name('dashboard');
+
+    // Data siswa (hanya lihat)
+    Route::get('/datasiswa', [SiswaController::class, 'index'])->name('datasiswa.index');
+    Route::get('/datasiswa/{nis}', [SiswaController::class, 'show'])->name('datasiswa.show');
 
     // Konseling (BK mengelola pengajuan siswa)
     Route::resource('konseling', KonselingController::class);
@@ -292,48 +300,21 @@ Route::prefix('wali')
 
         // Data siswa wali kelas
         Route::get('/datasiswa', [WaliSiswaController::class, 'index'])->name('datasiswa');
-        Route::get('/datasiswa/{nis}/edit', [WaliSiswaController::class, 'edit'])->name('datasiswa.edit');
-        Route::put('/datasiswa/{nis}', [WaliSiswaController::class, 'update'])->name('datasiswa.update');
-        Route::delete('/datasiswa/{nis}', [WaliSiswaController::class, 'destroy'])->name('datasiswa.destroy');
-        Route::post('/datasiswa/{nis}/toggle', [WaliSiswaController::class, 'toggleAkses']) ->name('datasiswa.toggleAkses');
-        Route::post('/datasiswa/{nis}/reset-password', [WaliSiswaController::class, 'resetPassword'])->name('datasiswa.resetPassword');
         Route::get('/datasiswa/{nis}', [WaliSiswaController::class, 'show'])->name('datasiswa.show');
 
-        // 📌 KARTU PELAJAR WALI KELAS
-        Route::prefix('/kartu-pelajar')->name('kartupelajar.')->group(function () {
-        Route::get('/', [WaliKartuPelajarController::class, 'index'])->name('index');
-        Route::get('/preview/{nis}', [WaliKartuPelajarController::class, 'preview'])->name('preview');
-        Route::get('/frame/{nis}', [WaliKartuPelajarController::class, 'frame'])->name('frame');
+        // Presensi (hanya lihat)
+        Route::get('/presensi', [PresensiController::class, 'dashboard'])->name('presensi.dashboard');
+        Route::get('/presensi/kelas/{rombel}', [PresensiController::class, 'kelas'])->name('presensi.kelas');
+        Route::get('/presensi/rekap-bulanan', [PresensiController::class, 'rekapBulanan'])->name('presensi.rekapBulanan');
+        Route::get('/presensi/rekap-bulanan/export', [PresensiController::class, 'exportRekapBulanan'])->name('presensi.rekapBulanan.export');
+        Route::get('/presensi/rekap-total', [PresensiController::class, 'rekapTotal'])->name('presensi.rekapTotal');
+        Route::get('/presensi/rekap-total/export', [PresensiController::class, 'exportRekapTotal'])->name('presensi.rekapTotal.export');
 
-    });
-
-        // Dokumen Siswa
-        Route::get('/dokumensiswa', [DokumenSiswaWaliController::class, 'index'])->name('dokumensiswa');
-        Route::get('/dokumensiswa/{nis}', [DokumenSiswaWaliController::class, 'show'])->name('dokumensiswa.show');
-        Route::get('/dokumensiswa/{nis}/edit', [DokumenSiswaWaliController::class, 'edit'])->name('dokumensiswa.edit');
-        Route::put('/dokumensiswa/{nis}', [DokumenSiswaWaliController::class, 'update'])->name('dokumensiswa.update');
-        Route::delete('/dokumensiswa/{nis}', [DokumenSiswaWaliController::class, 'destroy'])->name('dokumensiswa.destroy');
-
-        // Kelola Password (opsional pake default)
-        Route::prefix('password')->name('password.')->group(function () {
-        Route::get('/', [UserPasswordWaliController::class, 'index'])->name('index');
-        Route::get('/{nis}/edit', [UserPasswordWaliController::class, 'edit'])->name('edit');
-        Route::post('/{nis}/update', [UserPasswordWaliController::class, 'update'])->name('update');
-        Route::post('/update-self', [UserPasswordWaliController::class, 'updateSelf'])->name('updateSelf');
-    });
-
-        // Naik Kelas Rombel
-        Route::post('/datasiswa/naikkan-semua', [WaliSiswaController::class, 'naikkanSemua'])->name('datasiswa.naikkanSemua');
-        Route::post('/datasiswa/{nis}/naikkan', [WaliSiswaController::class, 'naikkanSatu'])->name('datasiswa.naikkanSatu');
-
-        // 📌 PRESTASI SISWA WALI KELAS
-        Route::prefix('prestasi')->name('prestasi.')->group(function () {
-            Route::get('/', [WaliPrestasiController::class, 'index'])->name('index');
-            Route::get('/create', [WaliPrestasiController::class, 'create'])->name('create');
-            Route::post('/', [WaliPrestasiController::class, 'store'])->name('store');
-            Route::get('/{nis}', [WaliPrestasiController::class, 'show'])->name('show');
-            Route::delete('/{id}/delete', [WaliPrestasiController::class, 'destroy'])->name('destroy');
-        });
+        // Keterlambatan (hanya lihat)
+        Route::get('/keterlambatan', [KeterlambatanController::class, 'index'])->name('keterlambatan.index');
+        Route::get('/keterlambatan/rekap-bulanan', [KeterlambatanController::class, 'rekapBulanan'])->name('keterlambatan.rekapBulanan');
+        Route::get('/keterlambatan/rekap-bulanan/export', [KeterlambatanController::class, 'exportRekapBulanan'])->name('keterlambatan.rekapBulanan.export');
+        Route::get('/keterlambatan/rekap-bulanan/{nis}', [KeterlambatanController::class, 'detailRekapBulanan'])->name('keterlambatan.rekapBulanan.detail');
 
     });
 

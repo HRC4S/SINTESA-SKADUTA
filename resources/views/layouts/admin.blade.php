@@ -208,9 +208,21 @@
                     <li><a href="{{ route('admin.role.index') }}" class="{{ request()->is('admin/role*') ? 'active' : '' }}"><i class="fas fa-user-cog"></i> Manajemen Role</a></li>
                     <li><a href="{{ route('admin.password.index') }}" class="{{ request()->is('admin/password*') ? 'active' : '' }}"><i class="fas fa-key"></i> Kelola Password</a></li>
                 @endif
+
+                @if(auth('guru')->user()->role == 'admin_kesiswaan')
+                    <li><a href="{{ route('admin.dashboard') }}" class="{{ request()->is('admin/dashboard') ? 'active' : '' }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="{{ route('admin.datasiswa.index') }}" class="{{ request()->is('admin/datasiswa*') ? 'active' : '' }}"><i class="fas fa-users"></i> Data Siswa</a></li>
+                    <li><a href="{{ route('admin.presensi.dashboard') }}" class="{{ request()->is('admin/presensi*') ? 'active' : '' }}"><i class="fas fa-clipboard-check"></i> Presensi</a></li>
+                    <li><a href="{{ route('admin.keterlambatan.index') }}"><i class="fas fa-clock"></i> Keterlambatan</a></li>
+                    <li><a href="{{ route('admin.prestasi.index') }}"><i class="fas fa-trophy"></i> Prestasi Siswa</a></li>
+                    <li><a href="{{ route('admin.kartupelajar.index') }}"><i class="fas fa-id-card"></i> Kartu Pelajar</a></li>
+                    <li><a href="{{ route('admin.password.index') }}" class="{{ request()->is('admin/password*') ? 'active' : '' }}"><i class="fas fa-key"></i> Kelola Password</a></li>
+                @endif
                 
                 @if(auth('guru')->user()->role == 'guru_bk')
                     <li><a href="{{ route('bk.dashboard') }}" class="{{ request()->is('bk/dashboard') ? 'active' : '' }}"><i class="fas fa-tachometer-alt"></i> Dashboard BK</a></li>
+                    <li><a href="{{ route('bk.datasiswa.index') }}"><i class="fas fa-users"></i> Data Siswa</a></li>
+                    <li><a href="{{ route('admin.presensi.dashboard') }}" class="{{ request()->is('admin/presensi*') ? 'active' : '' }}"><i class="fas fa-clipboard-check"></i> Presensi</a></li>
                     <li><a href="{{ route('bk.konseling.index') }}"><i class="fas fa-comments"></i> Konseling</a></li>
                     <li><a href="{{ route('bk.keterlambatan.index') }}"><i class="fas fa-clock"></i> Keterlambatan</a></li>
                     <li><a href="{{ route('bk.dokumen.index') }}"><i class="fas fa-file-alt"></i> Dokumen Siswa</a></li>
@@ -220,7 +232,6 @@
                 @if(auth('guru')->user()->role == 'kesiswaan')
                     <li><a href="{{ route('kesiswaan.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                     <li><a href="{{ route('admin.datasiswa.index') }}"><i class="fas fa-users"></i> Data Siswa</a></li>
-                    <li><a href="{{ route('admin.kartupelajar.index') }}"><i class="fas fa-id-card"></i> Kartu Pelajar</a></li>
                     <li class="dropdown {{ request()->is('admin/keterlambatan*') || request()->is('admin/presensi*') ? 'open' : '' }}">
                         <a href="#" class="dropdown-toggle"><i class="fas fa-clipboard-check"></i> Kehadiran <i class="fas fa-caret-down"></i></a>
                         <ul class="dropdown-menu">
@@ -232,13 +243,11 @@
                     <li><a href="{{ route('admin.prestasi.index') }}"><i class="fas fa-trophy"></i> Prestasi</a></li>
                 @endif
 
-                @if(auth('guru')->user()->role == 'guru' && auth('guru')->user()->walikelas != null)
+                @if(in_array(auth('guru')->user()->role, ['walikelas', 'guru']) && auth('guru')->user()->walikelas != null)
                     <li><a href="{{ route('wali.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                     <li><a href="{{ route('wali.datasiswa') }}"><i class="fas fa-users"></i> Data Siswa</a></li>
-                    <li><a href="{{ route('wali.kartupelajar.index') }}"><i class="fas fa-id-card"></i> Kartu Pelajar</a></li>
-                    <li><a href="{{ route('wali.dokumensiswa') }}"><i class="fas fa-file-alt"></i> Dokumen Siswa</a></li>
-                    <li><a href="{{ route('wali.prestasi.index') }}"><i class="fas fa-trophy"></i> Prestasi Siswa</a></li>
-                    <li><a href="{{ route('wali.password.index') }}"><i class="fas fa-lock"></i> Password</a></li>
+                    <li><a href="{{ route('wali.presensi.dashboard') }}"><i class="fas fa-clipboard-check"></i> Presensi</a></li>
+                    <li><a href="{{ route('wali.keterlambatan.index') }}"><i class="fas fa-clock"></i> Keterlambatan</a></li>
                 @endif
             </ul>
        </nav>

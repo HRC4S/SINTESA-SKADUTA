@@ -122,9 +122,11 @@
     {{-- TAB FILTER --}}
     <div class="tab-container">
         <a href="{{ route('admin.role.index', ['role' => 'admin']) }}" class="tab-menu {{ request('role') == 'admin' ? 'active' : '' }}">Admin</a>
+        <a href="{{ route('admin.role.index', ['role' => 'admin_kesiswaan']) }}" class="tab-menu {{ request('role') == 'admin_kesiswaan' ? 'active' : '' }}">Admin Kesiswaan</a>
         <a href="{{ route('admin.role.index', ['role' => 'guru_bk']) }}" class="tab-menu {{ request('role') == 'guru_bk' ? 'active' : '' }}">Guru BK</a>
         <a href="{{ route('admin.role.index', ['role' => 'guru']) }}" class="tab-menu {{ request('role') == 'guru' ? 'active' : '' }}">Guru</a>
         <a href="{{ route('admin.role.index', ['role' => 'kesiswaan']) }}" class="tab-menu {{ request('role') == 'kesiswaan' ? 'active' : '' }}">Kesiswaan</a>
+        <a href="{{ route('admin.role.index', ['role' => 'walikelas']) }}" class="tab-menu {{ request('role') == 'walikelas' ? 'active' : '' }}">Wali Kelas</a>
         <a href="{{ route('admin.role.index', ['role' => 'Siswa']) }}" class="tab-menu {{ request('role') == 'Siswa' ? 'active' : '' }}">Siswa</a>
         <a href="{{ route('admin.role.index', ['role' => 'koor_kelas']) }}" class="tab-menu {{ request('role') == 'koor_kelas' ? 'active' : '' }}">Koor Kelas</a>
     </div>
@@ -172,7 +174,7 @@
                     <th>NIS / NIP</th>
                     <th>Email</th>
                     <th class="center">Role</th>
-                    @if(request('role') == 'guru')
+                    @if(in_array(request('role'), ['guru', 'walikelas'], true))
                         <th>Wali Kelas</th>
                     @endif
                     <th class="center">Aksi</th>
@@ -198,17 +200,19 @@
                             @php
                                 $bgColor = '#6c757d';
                                 if ($role->role == 'admin') $bgColor = '#0d6efd';
+                                elseif ($role->role == 'admin_kesiswaan') $bgColor = '#0ea5e9';
                                 elseif ($role->role == 'guru_bk') $bgColor = '#ffc107';
                                 elseif ($role->role == 'kesiswaan') $bgColor = '#6610f2';
                                 elseif ($role->role == 'guru') $bgColor = '#28a745';
+                                elseif ($role->role == 'walikelas') $bgColor = '#8b5cf6';
                                 elseif ($role->role == 'Siswa') $bgColor = '#17a2b8';
                                 elseif (strtolower($role->role) == 'koor_kelas') $bgColor = '#e67e22';
                             @endphp
                             <span class="role-badge" style="background-color: {{ $bgColor }};">
-                                {{ strtolower($role->role) == 'koor_kelas' ? 'Koor Kelas' : ($role->role == 'guru' ? 'Guru' : ucfirst($role->role)) }}
+                                {{ $role->role == 'admin_kesiswaan' ? 'Admin Kesiswaan' : (strtolower($role->role) == 'koor_kelas' ? 'Koor Kelas' : ($role->role == 'walikelas' ? 'Wali Kelas' : ($role->role == 'guru' ? 'Guru' : ucfirst(str_replace('_', ' ', $role->role))))) }}
                             </span>
                         </td>
-                        @if(request('role') == 'guru')
+                        @if(in_array(request('role'), ['guru', 'walikelas'], true))
                             <td>{{ $role->walikelas ?? '-' }}</td>
                         @endif
                         <td class="center">
@@ -226,7 +230,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ request('role') == 'guru' ? 7 : 6 }}" class="empty-state">
+                        <td colspan="{{ in_array(request('role'), ['guru', 'walikelas'], true) ? 7 : 6 }}" class="empty-state">
                             <i class="far fa-folder-open"></i>
                             Belum ada data user ditemukan.
                         </td>

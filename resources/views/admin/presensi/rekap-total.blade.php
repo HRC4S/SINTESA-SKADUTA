@@ -100,7 +100,7 @@
             <button type="submit" class="btn-filter">Tampilkan</button>
         </form>
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <a href="{{ route('admin.presensi.rekapTotal.export', ['rombel' => $rombel, 'dari' => $dari, 'sampai' => $sampai]) }}"
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.presensi.rekapTotal.export', ['rombel' => $rombel, 'dari' => $dari, 'sampai' => $sampai]) : route('admin.presensi.rekapTotal.export', ['rombel' => $rombel, 'dari' => $dari, 'sampai' => $sampai]) }}"
                class="btn-export">
                 <i class="fas fa-file-excel"></i> Export Excel
             </a>

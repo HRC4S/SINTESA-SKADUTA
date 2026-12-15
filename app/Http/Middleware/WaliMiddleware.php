@@ -21,6 +21,11 @@ class WaliMiddleware
             return redirect()->route('login')->with('error', 'Anda bukan wali kelas.');
         }
 
+        // Akun lama dengan walikelas tetap kompatibel; akun baru memakai role walikelas.
+        if (!in_array($guru->role, ['walikelas', 'guru'], true)) {
+            return redirect()->route('login')->with('error', 'Anda tidak memiliki akses Wali Kelas.');
+        }
+
         return $next($request);
     }
 }

@@ -120,15 +120,20 @@
     {{-- Tab Jenis --}}
     <div style="background:#fff; padding: 15px 25px 0; border: 1px solid #ddd; border-top: none; border-bottom: none;">
         <div class="jenis-tabs">
-            <a href="{{ route('admin.keterlambatan.index', ['tanggal' => $tanggal]) }}" class="jenis-tab {{ !$jenis ? 'active' : '' }}">Semua</a>
-            <a href="{{ route('admin.keterlambatan.index', ['tanggal' => $tanggal, 'jenis' => 'masuk']) }}" class="jenis-tab {{ $jenis == 'masuk' ? 'active' : '' }}">Izin Masuk Kelas</a>
-            <a href="{{ route('admin.keterlambatan.index', ['tanggal' => $tanggal, 'jenis' => 'keluar']) }}" class="jenis-tab {{ $jenis == 'keluar' ? 'active' : '' }}">Izin Keluar Kelas</a>
+            @php
+                $keterlambatanIndexRoute = in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true)
+                    ? 'wali.keterlambatan.index'
+                    : 'admin.keterlambatan.index';
+            @endphp
+            <a href="{{ route($keterlambatanIndexRoute, ['tanggal' => $tanggal]) }}" class="jenis-tab {{ !$jenis ? 'active' : '' }}">Semua</a>
+            <a href="{{ route($keterlambatanIndexRoute, ['tanggal' => $tanggal, 'jenis' => 'masuk']) }}" class="jenis-tab {{ $jenis == 'masuk' ? 'active' : '' }}">Izin Masuk Kelas</a>
+            <a href="{{ route($keterlambatanIndexRoute, ['tanggal' => $tanggal, 'jenis' => 'keluar']) }}" class="jenis-tab {{ $jenis == 'keluar' ? 'active' : '' }}">Izin Keluar Kelas</a>
         </div>
     </div>
 
     {{-- Filter & Tambah --}}
     <div class="filter-wrapper">
-        <form method="GET" action="{{ route('admin.keterlambatan.index') }}" class="filter-form">
+        <form method="GET" action="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.index') : route('admin.keterlambatan.index') }}" class="filter-form">
             <input type="hidden" name="jenis" value="{{ $jenis }}">
             <i class="fa-solid fa-calendar-days" style="color:#123B6B;"></i>
             <input type="date" name="tanggal" value="{{ $tanggal ?? '' }}">
@@ -136,12 +141,14 @@
         </form>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="{{ route('admin.keterlambatan.rekapBulanan') }}" class="btn-tambah solid">
+            <a href="{{ in_array(auth('guru')->user()->role, ['walikelas', 'guru'], true) ? route('wali.keterlambatan.rekapBulanan') : route('admin.keterlambatan.rekapBulanan') }}" class="btn-tambah solid">
                 <i class="fa-solid fa-calendar-alt"></i> Rekap Bulanan
             </a>
-            <a href="{{ route('admin.keterlambatan.create') }}" class="btn-tambah">
-                <i class="fa-solid fa-plus-circle"></i> Tambah Manual
-            </a>
+            @if(!in_array(auth('guru')->user()->role, ['kesiswaan', 'walikelas'], true))
+                <a href="{{ route('admin.keterlambatan.create') }}" class="btn-tambah">
+                    <i class="fa-solid fa-plus-circle"></i> Tambah Manual
+                </a>
+            @endif
         </div>
     </div>
 
@@ -223,6 +230,9 @@
 
                             {{-- KOLOM AKSI / APPROVAL --}}
                             <td>
+                                @if(in_array(auth('guru')->user()->role, ['kesiswaan', 'walikelas'], true))
+                                    <span style="font-size:12px; color:#94a3b8;">Hanya lihat</span>
+                                @else
                                 @if(strtolower($item->status) == 'menunggu' || strtolower($item->status) == 'pending')
                                     <div class="approval-wrapper">
                                         {{-- Tombol Terima --}}
@@ -250,6 +260,7 @@
                                     </a>
                                 @else
                                     <span style="font-size:12px; color:#aaa;">Selesai</span>
+                                @endif
                                 @endif
                             </td>
                         </tr>

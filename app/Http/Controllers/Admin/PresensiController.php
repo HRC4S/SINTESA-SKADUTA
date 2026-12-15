@@ -22,10 +22,15 @@ class PresensiController extends Controller
     public function dashboard(Request $request)
     {
         $tanggal = $request->query('tanggal', now()->toDateString());
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
 
         $rombelList = Siswa::select('rombel')
             ->whereNotNull('rombel')
             ->whereRaw("TRIM(rombel) <> ''")
+            ->when($waliRombel, fn ($q) => $q->where('rombel', $waliRombel))
             ->distinct()
             ->orderBy('rombel')
             ->pluck('rombel');
@@ -98,6 +103,14 @@ class PresensiController extends Controller
     public function kelas(Request $request, string $rombel)
     {
         $tanggal = $request->query('tanggal', now()->toDateString());
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+
+        if ($waliRombel && $rombel !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat presensi kelas yang diampu.');
+        }
 
         $sesi = PresensiSesi::where('rombel', $rombel)->where('tanggal', $tanggal)->first();
 
@@ -168,9 +181,8 @@ class PresensiController extends Controller
      */
     public function rekapBulanan(Request $request)
     {
-        $rombelList = Siswa::select('rombel')->whereNotNull('rombel')->distinct()->orderBy('rombel')->pluck('rombel');
-
-        $rombel = $request->query('rombel', $rombelList->first());
+        $rombelList = $this->accessibleRombelList();
+        $rombel = $this->accessibleRequestedRombel($request, $rombelList);
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
 
@@ -184,9 +196,8 @@ class PresensiController extends Controller
      */
     public function exportRekapBulanan(Request $request)
     {
-        $rombelList = Siswa::select('rombel')->whereNotNull('rombel')->distinct()->orderBy('rombel')->pluck('rombel');
-
-        $rombel = $request->query('rombel', $rombelList->first());
+        $rombelList = $this->accessibleRombelList();
+        $rombel = $this->accessibleRequestedRombel($request, $rombelList);
         $bulan = (int) $request->query('bulan', now()->month);
         $tahun = (int) $request->query('tahun', now()->year);
 
@@ -204,6 +215,37 @@ class PresensiController extends Controller
     /**
      * Bangun data grid rekap bulanan (dipakai bareng oleh view & export biar hasilnya selalu sama).
      */
+    private function accessibleRombelList()
+    {
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+
+        return Siswa::select('rombel')
+            ->whereNotNull('rombel')
+            ->when($waliRombel, fn ($q) => $q->where('rombel', $waliRombel))
+            ->distinct()
+            ->orderBy('rombel')
+            ->pluck('rombel');
+    }
+
+    private function accessibleRequestedRombel(Request $request, $rombelList): ?string
+    {
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+
+        $rombel = $waliRombel ?: $request->query('rombel', $rombelList->first());
+
+        if ($waliRombel && $rombel !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat rekap kelas yang diampu.');
+        }
+
+        return $rombel;
+    }
+
     private function buildRekapBulananData(string $rombel, int $bulan, int $tahun): array
     {
         $jumlahHari = cal_days_in_month(CAL_GREGORIAN, $bulan, $tahun);
@@ -245,8 +287,15 @@ class PresensiController extends Controller
      */
     public function rekapTotal(Request $request)
     {
-        $rombelList = Siswa::select('rombel')->whereNotNull('rombel')->distinct()->orderBy('rombel')->pluck('rombel');
-        $rombel = $request->query('rombel'); // kosong = semua kelas
+        $rombelList = $this->accessibleRombelList();
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+        $rombel = $waliRombel ?: $request->query('rombel');
+        if ($waliRombel && $request->query('rombel') && $request->query('rombel') !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat rekap kelas yang diampu.');
+        }
         $dari = $request->query('dari');
         $sampai = $request->query('sampai');
 
@@ -260,7 +309,14 @@ class PresensiController extends Controller
      */
     public function exportRekapTotal(Request $request)
     {
-        $rombel = $request->query('rombel');
+        $guru = Auth::guard('guru')->user();
+        $waliRombel = in_array($guru->role ?? '', ['walikelas', 'guru'], true)
+            ? $guru->walikelas
+            : null;
+        $rombel = $waliRombel ?: $request->query('rombel');
+        if ($waliRombel && $request->query('rombel') && $request->query('rombel') !== $waliRombel) {
+            abort(403, 'Anda hanya dapat melihat rekap kelas yang diampu.');
+        }
         $dari = $request->query('dari');
         $sampai = $request->query('sampai');
 
