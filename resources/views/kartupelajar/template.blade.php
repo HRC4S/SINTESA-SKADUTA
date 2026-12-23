@@ -435,10 +435,15 @@
                 break-before: page;
                 page-break-before: always;
             }
+
+            body.mass-print-embedded .print-card-wrapper .back {
+                break-before: auto;
+                page-break-before: auto;
+            }
         }
     </style>
 </head>
-<body>
+<body class="{{ request('embedded') === 'mass' ? 'mass-print-embedded' : '' }}">
 
 @php
     use Carbon\Carbon;

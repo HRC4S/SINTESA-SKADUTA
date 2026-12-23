@@ -165,7 +165,7 @@ Route::prefix('admin')->name('admin.')
     Route::get('/keterlambatan/create', [KeterlambatanController::class, 'create'])->name('keterlambatan.create');
     Route::post('/keterlambatan/store', [KeterlambatanController::class, 'store'])->name('keterlambatan.store');
     Route::get('/keterlambatan/cetak/{id}', [KeterlambatanController::class, 'cetakSurat'])->name('keterlambatan.cetak');
-    Route::put('/admin/keterlambatan/{id}/status', [KeterlambatanController::class, 'updateStatus'])->name('keterlambatan.updateStatus');
+    Route::put('/keterlambatan/{id}/status', [KeterlambatanController::class, 'updateStatus'])->name('keterlambatan.updateStatus');
 
     // 📄 Roles
     Route::resource('role', RoleController::class);

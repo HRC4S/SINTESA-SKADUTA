@@ -38,6 +38,11 @@ iframe.preview-frame {
     overflow: hidden;
 }
 
+iframe.preview-frame.mass-preview-frame {
+    max-width: 720px;
+    height: 245px;
+}
+
 /* ====== TOMBOL AKSI ====== */
 .action-buttons {
     display: flex; 
@@ -140,8 +145,8 @@ iframe.preview-frame {
     }
 
     .print-card {
-        width: 85.6mm;
-        height: 53.98mm;
+        width: 53.98mm;
+        height: 85.6mm;
         box-sizing: border-box;
         page-break-after: always;
         page-break-inside: avoid;
@@ -152,8 +157,8 @@ iframe.preview-frame {
     }
 
     .print-card iframe {
-        width: 85.6mm !important;
-        height: 53.98mm !important;
+        width: 53.98mm !important;
+        height: 85.6mm !important;
         border: none !important;
         overflow: hidden !important;
         position: absolute;
@@ -182,7 +187,7 @@ iframe.preview-frame {
     @if(isset($siswas))
         {{-- PREVIEW MASSAL --}}
         @foreach($siswas as $siswa)
-            <iframe class="preview-frame" src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}"></iframe>
+            <iframe class="preview-frame mass-preview-frame" src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}"></iframe>
             <hr style="width:100%; max-width:450px; border:1px dashed #ccc; margin: 15px 0;">
         @endforeach
 
@@ -277,10 +282,10 @@ iframe.preview-frame {
             @if(isset($siswas))
                 @foreach($siswas as $siswa)
                 <div class="print-card">
-                    <iframe src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}?side=front" scrolling="no"></iframe>
+                    <iframe src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}?side=front&amp;embedded=mass" scrolling="no"></iframe>
                 </div>
                 <div class="print-card">
-                    <iframe src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}?side=back" scrolling="no"></iframe>
+                    <iframe src="{{ route('admin.kartupelajar.frame', $siswa->nis) }}?side=back&amp;embedded=mass" scrolling="no"></iframe>
                 </div>
                 @endforeach
             @else
